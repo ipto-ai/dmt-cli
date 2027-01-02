@@ -289,7 +289,9 @@ Limits: 100,000 records, 256 columns and one million rectangular cells.
 Other inputs receive a fingerprint and null table fields. JSON inputs are limited
 to 16 KiB. Local commands do not extract media duration, run Mullama, access phone
 sessions or use supplier credentials. The Rust CSV reader is independent of
-Papa Parse; unusual quoting and mixed line endings may differ.
+Papa Parse. A file that mixes line endings can score differently in the desktop
+and phone apps, so its offer fails with `statistics` even when the bytes match.
+[Shared CSV cases](tests/fixtures/csv-parity.json) record where the parsers agree.
 
 Rust callers can import `dmt_cli::{assess, draft, offer, verify}` through a local
 path dependency on `dmt-cli`. Run `cargo test --locked`, `cargo build --locked`
