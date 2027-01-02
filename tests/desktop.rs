@@ -1,6 +1,6 @@
 use dmt_cli::{assess, draft, offer, parse, verify};
 use serde_json::{Value, json};
-use std::{path::Path, process::Command};
+use std::{fs, path::Path, process::Command};
 
 fn listing() -> Value {
     serde_json::from_str(include_str!("../examples/observations-offer.json")).unwrap()
@@ -157,4 +157,29 @@ fn cli_exit_codes() {
         };
         assert!(serde_json::from_slice::<Value>(line).is_ok());
     }
+}
+
+#[test]
+fn renamed_delivery_matches_until_edited() {
+    let path = Path::new(env!("CARGO_TARGET_TMPDIR")).join("renamed-delivery");
+    let mut bytes = include_bytes!("../examples/observations.csv").to_vec();
+    for (code, expected) in [
+        (0, json!({"matches":true,"reason":"match"})),
+        (1, json!({"matches":false,"reason":"fingerprint"})),
+    ] {
+        fs::write(&path, &bytes).unwrap();
+        assert_eq!(verify(&path, &listing()).unwrap(), expected);
+        let result = Command::new(env!("CARGO_BIN_EXE_dmt-cli"))
+            .args(["verify", "examples/observations-offer.json"])
+            .arg(&path)
+            .output()
+            .unwrap();
+        assert_eq!(result.status.code(), Some(code));
+        assert_eq!(
+            serde_json::from_slice::<Value>(&result.stdout).unwrap(),
+            expected
+        );
+        *bytes.last_mut().unwrap() ^= 1;
+    }
+    fs::remove_file(path).unwrap();
 }
