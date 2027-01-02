@@ -4,6 +4,8 @@
 
 ## Unreleased
 
+- Added shared CSV cases for quoting, blank records and line endings, and documented how files with mixed line endings differ from the desktop app.
+
 ## [v0.1.0-alpha.2](https://github.com/ipto-ai/dmt-cli/releases/tag/v0.1.0-alpha.2) — 2026-12-29
 
 - Added IPTO Network device sign-in and supplier commands. Preview listing drafts, submissions and responses locally before sending reviewed metadata with `--confirm`. Connected operations await deployment of the v1 supplier API.

@@ -45,6 +45,25 @@ fn quoted_records_with_bom_crlf_and_ragged_rows() {
     assert!(!p.to_string().contains("there"));
 }
 
+// A null `expected` means both parsers reject the file. `desktop` marks a known
+// difference: Papa Parse picks one line ending per file, this reader takes any.
+#[test]
+fn shared_csv_cases() {
+    let cases: Vec<Value> = serde_json::from_str(include_str!("fixtures/csv-parity.json")).unwrap();
+    for case in cases {
+        let result = assess(case["csv"].as_str().unwrap().as_bytes(), true);
+        match case["expected"].as_object() {
+            Some(expected) => {
+                let profile = result.unwrap();
+                for (field, value) in expected {
+                    assert_eq!(&profile[field], value, "{}: {field}", case["case"]);
+                }
+            }
+            None => assert!(result.is_err(), "{}", case["case"]),
+        }
+    }
+}
+
 #[test]
 fn rejects_invalid_csv() {
     for s in ["", "a,a\n1,2", "a,b", "a,b\n1,\"bad", "a,b\n1,\0"] {
